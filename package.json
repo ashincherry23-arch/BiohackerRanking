@@ -1,0 +1,12 @@
+{
+  "name": "biohacker-decision-profile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Biohacker 决策画像测试 / Biohacker Decision Profile",
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "start": "node scripts/serve.js",
+    "generate": "node scripts/generate_item_bank.js",
+    "validate": "node scripts/validate_item_bank.js"
+  }
+}
