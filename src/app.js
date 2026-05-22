@@ -73,6 +73,7 @@ app.addEventListener("click", (event) => {
 
   if (target.dataset.option) {
     answerCurrent(target.dataset.option);
+    goNext();
     return;
   }
 
@@ -99,9 +100,7 @@ if (["localhost", "127.0.0.1"].includes(window.location.hostname)) {
 
 async function init() {
   try {
-    const response = await fetch("data/item_bank.json", { cache: "no-store" });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    bank = await response.json();
+    bank = await loadItemBank();
     itemById = new Map(bank.items.map((item) => [item.id, item]));
     const urlParams = new URLSearchParams(window.location.search);
     const qaKey = urlParams.get("qa");
@@ -119,10 +118,20 @@ async function init() {
       <section class="loading-panel">
         <p class="eyebrow">Biohacker Decision Profile</p>
         <h1>题库载入失败</h1>
-        <p class="subtitle">请通过本地服务器打开页面，例如运行 <code>npm run dev</code> 后访问 <code>http://localhost:4173</code>。错误：${escapeHtml(error.message)}</p>
+        <p class="subtitle">请确认 <code>data/item_bank.js</code> 或 <code>data/item_bank.json</code> 存在。错误：${escapeHtml(error.message)}</p>
       </section>
     `;
   }
+}
+
+async function loadItemBank() {
+  if (window.BDP_ITEM_BANK) {
+    return window.BDP_ITEM_BANK;
+  }
+
+  const response = await fetch("data/item_bank.json", { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
 }
 
 function runLocalQaIfRequested(qaKey) {
@@ -464,7 +473,7 @@ function renderQuiz() {
       <div class="divider"></div>
       <ul class="dimension-note">
         <li><strong>答题提示。</strong>请选择你在现实中最可能采用的解释框架或下一步行动，而不是你觉得“最正确”的选项。</li>
-        <li><strong>返回可修改。</strong>系统会自动保存到本机浏览器。</li>
+        <li><strong>选择即前进。</strong>点击任一选项会自动进入下一题，返回上一题后也可以改选。</li>
       </ul>
     </aside>
   `;
@@ -497,7 +506,6 @@ function renderQuiz() {
         <button class="ghost-button" data-action="prev" ${state.currentIndex === 0 ? "disabled" : ""}>上一题</button>
         <div>
           <button class="text-button danger-link" data-action="restart">放弃进度</button>
-          <button class="primary-button" data-action="next" ${selected ? "" : "disabled"}>${state.currentIndex === total - 1 ? "完成并查看结果" : "下一题"}</button>
         </div>
       </div>
     </main>

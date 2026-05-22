@@ -1872,8 +1872,18 @@ const itemBank = {
   items: [...decisionItems, ...interests],
 };
 
-const outPath = path.join(__dirname, "..", "data", "item_bank.json");
-fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, `${JSON.stringify(itemBank, null, 2)}\n`, "utf8");
+const dataDir = path.join(__dirname, "..", "data");
+const jsonOutPath = path.join(dataDir, "item_bank.json");
+const jsOutPath = path.join(dataDir, "item_bank.js");
+const serializedBank = JSON.stringify(itemBank, null, 2);
 
-console.log(`Generated ${itemBank.items.length} items at ${outPath}`);
+fs.mkdirSync(dataDir, { recursive: true });
+fs.writeFileSync(jsonOutPath, `${serializedBank}\n`, "utf8");
+fs.writeFileSync(
+  jsOutPath,
+  `window.BDP_ITEM_BANK = ${serializedBank};\n`,
+  "utf8"
+);
+
+console.log(`Generated ${itemBank.items.length} items at ${jsonOutPath}`);
+console.log(`Generated static browser bundle at ${jsOutPath}`);
